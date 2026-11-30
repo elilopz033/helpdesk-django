@@ -1,0 +1,9 @@
+{% for f in filas %}
+<div class="barra-fila">
+    <span class="barra-nombre">{{ f.nombre }}</span>
+    <span class="barra-fondo"><span class="barra-valor" style="width: {{ f.pct }}%"></span></span>
+    <strong class="barra-num">{{ f.total }}</strong>
+</div>
+{% empty %}
+<p class="ayuda">Sin datos todavía.</p>
+{% endfor %}

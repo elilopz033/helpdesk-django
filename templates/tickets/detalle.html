@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titulo %}Ticket #{{ ticket.pk }} · Helpdesk{% endblock %}
+{% block contenido %}
+<style>
+    .comentario { border-left: 4px solid var(--marsala); padding: .5rem .8rem; margin: .7rem 0; background: #fbf5f1; border-radius: 0 6px 6px 0; }
+    .comentario.interno { border-left-color: var(--salmon); background: #fff3e8; }
+    .cabecera-comentario { font-size: .82rem; opacity: .8; margin-bottom: .2rem; }
+    .gestion { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    @media (max-width: 520px) { .gestion { grid-template-columns: 1fr; } }
+    input[type=checkbox] { width: auto; margin-right: .4rem; }
+</style>
+
+<div class="tarjeta">
+    <div class="fila">
+        <h1>#{{ ticket.pk }} · {{ ticket.titulo }}</h1>
+        <span>
+      <span class="badge p-{{ ticket.prioridad }}">{{ ticket.get_prioridad_display }}</span>
+      <span class="badge e-{{ ticket.estado }}">{{ ticket.get_estado_display }}</span>
+    </span>
+    </div>
+    <p class="ayuda">
+        {{ ticket.categoria }} · creado el {{ ticket.creado|date:"d/m/Y H:i" }}
+        · solicitante: {{ ticket.solicitante.username }}
+        · técnico: {{ ticket.tecnico.username|default:"sin asignar" }}
+    </p>
+    <p>{{ ticket.descripcion|linebreaksbr }}</p>
+    {% if ticket.cerrado_el %}
+    <p class="ayuda">Cerrado el {{ ticket.cerrado_el|date:"d/m/Y H:i" }}
+        ({{ ticket.horas_hasta_resolucion }} h)</p>
+    {% endif %}
+    <a class="btn btn-claro" href="{% url 'ticket_lista' %}">← Volver a la lista</a>
+</div>
+
+{% if ve_tecnico %}
+<div class="tarjeta">
+    <h2>Gestión del ticket</h2>
+    <form method="post" action="{% url 'ticket_gestionar' ticket.pk %}">
+        {% csrf_token %}
+        <div class="gestion">
+            <div>
+                <label for="{{ form_gestion.estado.id_for_label }}">{{ form_gestion.estado.label }}</label>
+                {{ form_gestion.estado }}
+            </div>
+            <div>
+                <label for="{{ form_gestion.tecnico.id_for_label }}">{{ form_gestion.tecnico.label }}</label>
+                {{ form_gestion.tecnico }}
+            </div>
+        </div>
+        <button class="btn" type="submit">Guardar cambios</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="tarjeta">
+    <h2>Comentarios ({{ comentarios|length }})</h2>
+    {% for c in comentarios %}
+    <div class="comentario {% if c.interno %}interno{% endif %}">
+        <div class="cabecera-comentario">
+            <strong>{{ c.autor.username }}</strong> · {{ c.creado|date:"d/m/Y H:i" }}
+            {% if c.interno %}<span class="badge p-ALTA">Interno</span>{% endif %}
+        </div>
+        {{ c.texto|linebreaksbr }}
+    </div>
+    {% empty %}
+    <p class="ayuda">Todavía no hay comentarios.</p>
+    {% endfor %}
+
+    {% if puede_comentar %}
+    <form method="post" action="{% url 'ticket_comentar' ticket.pk %}">
+        {% csrf_token %}
+        <label for="{{ form_comentario.texto.id_for_label }}">{{ form_comentario.texto.label }}</label>
+        {{ form_comentario.texto }}
+        {% if form_comentario.interno %}
+        <label>{{ form_comentario.interno }}{{ form_comentario.interno.label }}</label>
+        {% endif %}
+        <button class="btn" type="submit">Añadir comentario</button>
+    </form>
+    {% else %}
+    <p class="ayuda">Este ticket está cerrado y no admite más comentarios.</p>
+    {% endif %}
+</div>
+{% endblock %}

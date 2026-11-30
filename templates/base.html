@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Helpdesk{% endblock %}</title>
+    <style>
+        :root {
+          --antracita: #362C26;
+          --marsala: #A45251;
+          --sangre: #3D0717;
+          --salmon: #F79A5B;
+          --fondo: #FFE6DB;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: var(--fondo); color: var(--antracita); }
+        a { color: var(--marsala); }
+
+        /* ---------- Estructura: barra lateral + contenido ---------- */
+        .app { display: flex; min-height: 100vh; }
+        .lateral { width: 240px; flex-shrink: 0; background: var(--antracita); color: var(--fondo);
+                   display: flex; flex-direction: column; padding: 1rem .8rem;
+                   position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .marca { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; padding: .3rem .6rem 1rem; }
+        .marca i { width: 26px; height: 26px; border-radius: 8px; display: inline-block;
+                   background: linear-gradient(135deg, var(--salmon), var(--marsala)); }
+        .menu-titulo { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; opacity: .55; padding: .9rem .6rem .3rem; }
+        .lateral a { display: flex; align-items: center; gap: .65rem; color: var(--fondo); text-decoration: none;
+                     padding: .55rem .7rem; border-radius: 8px; margin-bottom: .15rem; font-size: .95rem; }
+        .lateral a:hover { background: rgba(255, 230, 219, .1); }
+        .lateral a.activo { background: var(--marsala); }
+        .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .pie-lateral { margin-top: auto; border-top: 1px solid rgba(255, 230, 219, .15); padding-top: .8rem; }
+        .usuario { display: flex; align-items: center; gap: .6rem; padding: .3rem .6rem .6rem; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--salmon); color: var(--antracita);
+                  display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+        .usuario small { display: block; opacity: .65; font-size: .75rem; }
+        .lateral .salir { display: flex; align-items: center; gap: .65rem; width: 100%; background: none; border: 0; color: var(--fondo);
+                          cursor: pointer; font: inherit; font-size: .95rem; padding: .55rem .7rem; border-radius: 8px; text-align: left; }
+        .lateral .salir:hover { background: rgba(255, 230, 219, .1); }
+
+        .principal { flex: 1; min-width: 0; }
+        main { max-width: 760px; margin: 1.5rem auto 2.5rem; padding: 0 1rem; }
+        main.ancho {
+            max-width: 1600px;
+            padding: 0 1.5rem;
+        }
+
+
+        /* Páginas sin sesión (login y registro) */
+        .cabecera-simple { background: var(--antracita); color: var(--fondo); padding: .8rem 1.2rem;
+                           display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+        .cabecera-simple a { color: var(--salmon); text-decoration: none; margin-left: 1rem; }
+
+        /* ---------- Componentes comunes ---------- */
+        .tarjeta { background: #fff; border-radius: 12px; padding: 1.2rem; box-shadow: 0 1px 4px rgba(0,0,0,.12); margin-bottom: .8rem; }
+        .tarjeta h1, .tarjeta h2 { margin: 0 0 .5rem; }
+        .tarjeta h1 { font-size: 1.5rem; }
+        label { display: block; margin-top: .8rem; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: .55rem; border: 1px solid #c9b8ae; border-radius: 6px; font: inherit; background: #fff; }
+        .btn { display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; background: var(--marsala); color: var(--fondo);
+               border: 0; border-radius: 6px; cursor: pointer; font: inherit; text-decoration: none; }
+        .btn:hover { background: var(--sangre); }
+        .btn-claro { background: transparent; color: var(--marsala); border: 1px solid var(--marsala); }
+        .btn-claro:hover { background: var(--marsala); color: var(--fondo); }
+        .msg { padding: .7rem 1rem; border-radius: 6px; background: var(--salmon); margin-bottom: 1rem; }
+        .error, .errorlist { color: #a00; font-size: .9rem; margin: .2rem 0; padding-left: 1rem; }
+        .ayuda { font-size: .85rem; opacity: .75; }
+        .fila { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+        .badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
+                 background: #eee; color: var(--antracita); }
+        .p-BAJA { background: #e3efe0; } .p-MEDIA { background: #fbe9b7; }
+        .p-ALTA { background: var(--salmon); } .p-URGENTE { background: var(--sangre); color: var(--fondo); }
+        .e-ABIERTO { background: #d9e6f2; } .e-EN_CURSO { background: #fbe9b7; }
+        .e-RESUELTO { background: #e3efe0; } .e-CERRADO { background: #ddd; }
+        .filtros a { margin-right: .4rem; }
+        .ticket-link { color: var(--antracita); text-decoration: none; font-weight: 700; }
+        .ticket-link:hover { color: var(--marsala); }
+
+        /* ---------- Móvil: la barra lateral pasa arriba ---------- */
+        @media (max-width: 860px) {
+          .app { flex-direction: column; }
+          .lateral { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .2rem; padding: .6rem; }
+          .menu-titulo, .usuario small { display: none; }
+          .marca { padding: .2rem .5rem; }
+          .pie-lateral { margin-top: 0; margin-left: auto; border: 0; padding: 0; display: flex; align-items: center; }
+          .usuario { padding: 0 .4rem; }
+          .lateral .salir { width: auto; }
+        }
+    </style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+    <aside class="lateral">
+        <div class="marca"><i></i> Helpdesk</div>
+
+        <div class="menu-titulo">Tickets</div>
+        <a href="{% url 'ticket_lista' %}" class="{% if request.resolver_match.url_name == 'ticket_lista' %}activo{% endif %}">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Mis tickets
+        </a>
+        <a href="{% url 'ticket_crear' %}" class="{% if request.resolver_match.url_name == 'ticket_crear' %}activo{% endif %}">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nuevo ticket
+        </a>
+
+        {% if es_tecnico %}
+        <div class="menu-titulo">Equipo técnico</div>
+        <a href="{% url 'ticket_panel' %}" class="{% if request.resolver_match.url_name == 'ticket_panel' %}activo{% endif %}">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg> Panel
+        </a>
+        <a href="{% url 'ticket_exportar' %}">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg> Exportar CSV
+        </a>
+        {% endif %}
+
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Administración
+        </a>
+        {% endif %}
+
+        <div class="pie-lateral">
+            <div class="usuario">
+                <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+                <span>{{ user.username }}<small>{{ rol_usuario }}</small></span>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="salir">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg> Salir
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="principal">
+        {% else %}
+        <header class="cabecera-simple">
+            <strong>Helpdesk</strong>
+            <nav>
+                <a href="{% url 'login' %}">Entrar</a>
+                <a href="{% url 'registro' %}">Registrarse</a>
+            </nav>
+        </header>
+        <div class="principal">
+            {% endif %}
+            <main class="{% block clase_main %}{% endblock %}">
+                {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+                {% block contenido %}{% endblock %}
+            </main>
+        </div>
+        {% if user.is_authenticated %}</div>{% endif %}
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Tickets · Helpdesk{% endblock %}
+{% block contenido %}
+<div class="fila">
+    <h1>{% if ve_todos %}Todos los tickets{% else %}Mis tickets{% endif %}</h1>
+    <span>
+    {% if ve_todos %}
+      <a class="btn btn-claro" href="{% url 'ticket_panel' %}">Panel</a>
+      <a class="btn btn-claro" href="{% url 'ticket_exportar' %}">Exportar CSV</a>
+    {% endif %}
+    <a class="btn" href="{% url 'ticket_crear' %}">+ Nuevo ticket</a>
+  </span>
+</div>
+<p class="ayuda">Rol: {{ rol }}</p>
+
+<p class="filtros">
+    <a class="badge {% if not estado %}p-ALTA{% endif %}" href="{% url 'ticket_lista' %}">Todos</a>
+    {% for valor, nombre in estados %}
+    <a class="badge e-{{ valor }}" href="?estado={{ valor }}"
+       {% if estado == valor %}style="outline:2px solid var(--marsala)"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+</p>
+
+{% for t in pagina %}
+<div class="tarjeta">
+    <div class="fila">
+        <a class="ticket-link" href="{% url 'ticket_detalle' t.pk %}">#{{ t.pk }} · {{ t.titulo }}</a>
+        <span>
+        <span class="badge p-{{ t.prioridad }}">{{ t.get_prioridad_display }}</span>
+        <span class="badge e-{{ t.estado }}">{{ t.get_estado_display }}</span>
+      </span>
+    </div>
+    <div class="ayuda">
+        {{ t.categoria }} · {{ t.creado|date:"d/m/Y H:i" }}
+        {% if ve_todos %}· solicitante: {{ t.solicitante.username }}{% endif %}
+        {% if t.tecnico %}· técnico: {{ t.tecnico.username }}{% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="tarjeta">
+    <p>No hay tickets{% if estado %} con ese estado{% endif %}.</p>
+</div>
+{% endfor %}
+
+{% if pagina.has_other_pages %}
+<p class="fila">
+    {% if pagina.has_previous %}
+    <a class="btn btn-claro" href="?pagina={{ pagina.previous_page_number }}{% if estado %}&estado={{ estado }}{% endif %}">← Anterior</a>
+    {% else %}<span></span>{% endif %}
+    <span class="ayuda">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}
+    <a class="btn btn-claro" href="?pagina={{ pagina.next_page_number }}{% if estado %}&estado={{ estado }}{% endif %}">Siguiente →</a>
+    {% else %}<span></span>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

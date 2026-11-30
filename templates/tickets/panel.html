@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block titulo %}Panel · Helpdesk{% endblock %}
+{% block clase_main %}ancho{% endblock %}
+{% block contenido %}
+<style>
+    .rejilla { display: grid; grid-template-columns: repeat(12, 1fr); gap: .9rem; }
+    .rejilla .tarjeta { margin: 0; }
+    .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; }
+    .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+    @media (max-width: 960px) { .c3, .c4, .c5, .c7, .c8 { grid-column: span 12; } }
+    @media (min-width: 961px) and (max-width: 1180px) { .c3 { grid-column: span 6; } }
+
+    .titulo-seccion { margin: 0 0 .6rem; font-size: 1.05rem; }
+    .sub { font-size: .82rem; opacity: .7; }
+
+    /* Tarjeta principal */
+    .hero { background: linear-gradient(135deg, var(--sangre), var(--marsala)); color: var(--fondo);
+            position: relative; overflow: hidden; min-height: 190px; }
+    .hero > * { position: relative; z-index: 1; }
+    .hero::after { content: ""; position: absolute; right: -34px; bottom: -34px; width: 110px; height: 110px;
+                   border-radius: 50%; background: var(--salmon);
+                   box-shadow: 0 0 0 22px rgba(247,154,91,.30), 0 0 0 46px rgba(247,154,91,.14); }
+    .hero .grande { font-size: 3rem; font-weight: 700; line-height: 1; margin: .5rem 0 .2rem; }
+    .btn-hero { display: inline-block; margin-top: .8rem; padding: .5rem 1rem; background: var(--salmon); color: var(--antracita);
+                border-radius: 6px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+    .btn-hero:hover { background: var(--fondo); }
+
+    /* Rosca de estados */
+    .donut { width: 150px; height: 150px; border-radius: 50%; position: relative; margin: .4rem auto .8rem; }
+    .donut::after { content: ""; position: absolute; inset: 26px; background: #fff; border-radius: 50%; }
+    .donut-centro { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; text-align: center; line-height: 1.1; }
+    .donut-centro strong { font-size: 1.7rem; display: block; }
+    .leyenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; font-size: .85rem; }
+    .leyenda li { display: flex; align-items: center; gap: .4rem; }
+    .punto { width: .65rem; height: .65rem; border-radius: 50%; flex-shrink: 0; }
+    .leyenda strong { margin-left: auto; }
+
+    /* Indicadores pequeños */
+    .kpi strong { display: block; font-size: 1.9rem; line-height: 1.1; }
+    .kpi span { font-size: .82rem; opacity: .75; }
+
+    /* Lista de resumen */
+    .item { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid #f3e8e1; }
+    .item:last-child { border-bottom: 0; }
+    .item .cuadro { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+    .item .cuadro::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+    .item .texto { flex: 1; font-size: .9rem; }
+    .item .texto small { display: block; opacity: .65; font-size: .76rem; }
+    .item .valor { font-weight: 700; }
+    .q1 { background: #fbe3d3; color: var(--salmon); } .q2 { background: #f1d9d8; color: var(--marsala); }
+    .q3 { background: #e4d3d8; color: var(--sangre); } .q4 { background: #e7e1dd; color: var(--antracita); }
+
+    /* Gráfico de área */
+    .grafico { width: 100%; height: auto; display: block; }
+    .guia { stroke: #eadbd1; stroke-width: 1; }
+    .eje { fill: #8a7a70; font-size: 10px; }
+    .area-c { fill: rgba(164, 82, 81, .15); }
+    .linea-c { fill: none; stroke: var(--marsala); stroke-width: 2.5; stroke-linejoin: round; }
+    .linea-f { fill: none; stroke: var(--salmon); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 6 4; }
+    .punto-c { fill: #fff; stroke: var(--marsala); stroke-width: 2; }
+    .chips { display: flex; gap: 1rem; font-size: .82rem; flex-wrap: wrap; }
+    .chips span { display: inline-flex; align-items: center; gap: .4rem; }
+
+    /* Barras */
+    .barra-fila { display: grid; grid-template-columns: 6.5rem 1fr 2rem; align-items: center; gap: .6rem; margin: .5rem 0; }
+    .barra-nombre { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .barra-fondo { background: #f1e4dc; border-radius: 999px; height: .75rem; overflow: hidden; }
+    .barra-valor { display: block; height: 100%; background: var(--marsala); border-radius: 999px; }
+    .barra-num { text-align: right; }
+
+    /* Tabla */
+    .tabla-scroll { overflow-x: auto; }
+    .tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .tabla th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; opacity: .65;
+                padding: .5rem .6rem; border-bottom: 1px solid #eadbd1; white-space: nowrap; }
+    .tabla td { padding: .65rem .6rem; border-bottom: 1px solid #f3e8e1; white-space: nowrap; }
+    .tabla tr:last-child td { border-bottom: 0; }
+</style>
+
+<div class="fila" style="margin-bottom:.9rem">
+    <div>
+        <h1 style="margin:0">Panel de métricas</h1>
+        <span class="sub">Resumen del servicio de incidencias</span>
+    </div>
+    <span>
+    <a class="btn btn-claro" style="margin-top:0" href="{% url 'ticket_exportar' %}">Exportar CSV</a>
+  </span>
+</div>
+
+<div class="rejilla">
+
+    <!-- Resumen principal -->
+    <div class="tarjeta hero c5">
+        <div>Estado actual del servicio</div>
+        <div class="grande">{{ n_activos }}</div>
+        <div>tickets activos</div>
+        <div class="sub" style="opacity:.85; margin-top:.4rem">
+            {{ urgentes }} urgente{{ urgentes|pluralize }} · {{ sin_asignar }} sin técnico
+        </div>
+        <a class="btn-hero" href="{% url 'ticket_lista' %}?estado=ABIERTO">Ver abiertos</a>
+    </div>
+
+    <!-- Rosca por estado -->
+    <div class="tarjeta c4">
+        <h2 class="titulo-seccion">Tickets por estado</h2>
+        <div class="donut" style="background: {{ gradiente }}">
+            <div class="donut-centro"><div><strong>{{ total }}</strong><span class="sub">en total</span></div></div>
+        </div>
+        <ul class="leyenda">
+            {% for f in por_estado %}
+            <li><span class="punto" style="background: {{ f.color }}"></span>{{ f.nombre }}<strong>{{ f.total }}</strong></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Indicadores pequeños -->
+    <div class="c3" style="display:grid; gap:.9rem; align-content:start">
+        <div class="tarjeta kpi"><strong>{{ ultimos_7 }}</strong><span>Creados en 7 días</span></div>
+        <div class="tarjeta kpi"><strong>{{ finalizados }}</strong><span>Resueltos o cerrados</span></div>
+    </div>
+
+    <!-- Gráfico de actividad -->
+    <div class="tarjeta c8">
+        <div class="fila">
+            <h2 class="titulo-seccion">Actividad de los últimos 14 días</h2>
+            <div class="chips">
+                <span><span class="punto" style="background: var(--marsala)"></span>Creados ({{ grafico.total_creados }})</span>
+                <span><span class="punto" style="background: var(--salmon)"></span>Finalizados ({{ grafico.total_finalizados }})</span>
+            </div>
+        </div>
+        <svg class="grafico" viewBox="0 0 626 220" role="img"
+             aria-label="Tickets creados y finalizados por día durante los últimos 14 días">
+            {% for g in grafico.guias %}
+            <line class="guia" x1="36" x2="{{ grafico.x_fin }}" y1="{{ g.y }}" y2="{{ g.y }}"/>
+            <text class="eje" x="28" y="{{ g.y }}" dy="3" text-anchor="end">{{ g.valor }}</text>
+            {% endfor %}
+            <polygon class="area-c" points="{{ grafico.area_creados }}"/>
+            <polyline class="linea-c" points="{{ grafico.linea_creados }}"/>
+            <polyline class="linea-f" points="{{ grafico.linea_finalizados }}"/>
+            {% for p in grafico.puntos %}
+            <circle class="punto-c" cx="{{ p.x }}" cy="{{ p.y }}" r="3"/>
+            {% endfor %}
+            {% for e in grafico.etiquetas %}
+            <text class="eje" x="{{ e.x }}" y="208" text-anchor="{% if forloop.last %}end{% else %}middle{% endif %}">{{ e.texto }}</text>
+            {% endfor %}
+        </svg>
+    </div>
+
+    <!-- Resumen -->
+    <div class="tarjeta c4">
+        <h2 class="titulo-seccion">Resumen</h2>
+        <div class="item">
+            <span class="cuadro q1"></span>
+            <span class="texto">Tiempo medio de resolución<small>Solo tickets con fecha de cierre</small></span>
+            <span class="valor">{% if horas_media is not None %}{{ horas_media }} h{% else %}—{% endif %}</span>
+        </div>
+        <div class="item">
+            <span class="cuadro q2"></span>
+            <span class="texto">Urgentes activos<small>Abiertos o en curso</small></span>
+            <span class="valor">{{ urgentes }}</span>
+        </div>
+        <div class="item">
+            <span class="cuadro q3"></span>
+            <span class="texto">Activos sin técnico<small>Pendientes de asignar</small></span>
+            <span class="valor">{{ sin_asignar }}</span>
+        </div>
+        <div class="item">
+            <span class="cuadro q4"></span>
+            <span class="texto">Tickets en total<small>Desde el inicio</small></span>
+            <span class="valor">{{ total }}</span>
+        </div>
+    </div>
+
+    <!-- Barras -->
+    <div class="tarjeta c4">
+        <h2 class="titulo-seccion">Por prioridad</h2>
+        {% include "tickets/_barras.html" with filas=por_prioridad %}
+    </div>
+
+    <div class="tarjeta c4">
+        <h2 class="titulo-seccion">Por categoría</h2>
+        {% include "tickets/_barras.html" with filas=por_categoria %}
+    </div>
+
+    <div class="tarjeta c4">
+        <h2 class="titulo-seccion">Carga por técnico</h2>
+        <div class="sub">Tickets activos de cada persona</div>
+        {% include "tickets/_barras.html" with filas=carga %}
+        {% if carga %}
+        <p class="sub" style="margin:.6rem 0 0">
+            Finalizados:
+            {% for f in carga %}{{ f.nombre }} {{ f.finalizados }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Tabla de tickets recientes -->
+    <div class="tarjeta c12">
+        <div class="fila">
+            <h2 class="titulo-seccion">Tickets recientes</h2>
+            <a href="{% url 'ticket_lista' %}">Ver todos →</a>
+        </div>
+        <div class="tabla-scroll">
+            <table class="tabla">
+                <thead>
+                <tr><th>Ticket</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Técnico</th><th>Creado</th></tr>
+                </thead>
+                <tbody>
+                {% for t in recientes %}
+                <tr>
+                    <td><a class="ticket-link" href="{% url 'ticket_detalle' t.pk %}">#{{ t.pk }} · {{ t.titulo|truncatechars:42 }}</a></td>
+                    <td>{{ t.categoria }}</td>
+                    <td><span class="badge p-{{ t.prioridad }}">{{ t.get_prioridad_display }}</span></td>
+                    <td><span class="badge e-{{ t.estado }}">{{ t.get_estado_display }}</span></td>
+                    <td>{{ t.tecnico.username|default:"—" }}</td>
+                    <td>{{ t.creado|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="sub">Todavía no hay tickets.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

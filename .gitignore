@@ -1,0 +1,28 @@
+# Entorno virtual y archivos de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Variables de entorno (contienen la SECRET_KEY)
+.env
+
+# Base de datos local
+db.sqlite3
+*.sqlite3
+
+# IDE y sistema
+.idea/
+.vscode/
+.DS_Store
+
+# Informes de cobertura de tests
+.coverage
+htmlcov/
+
+# Archivos estáticos recopilados
+staticfiles/
+
+# Archivos de sistema de Windows
+desktop.ini
+Thumbs.db

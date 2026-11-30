@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo ticket · Helpdesk{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+    <h1>Nuevo ticket</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for campo in form %}
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {{ campo.errors }}
+        {% endfor %}
+        <button class="btn" type="submit">Enviar ticket</button>
+        <a class="btn btn-claro" href="{% url 'ticket_lista' %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
