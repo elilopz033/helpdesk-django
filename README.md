@@ -187,6 +187,15 @@ Es el primer proyecto de este tamaño que construyo. Me ha servido para pasar de
 - API REST con Django REST Framework.
 - Informe en Power BI conectado al CSV exportado.
 
+
+## Informe de Power BI
+
+El helpdesk exporta sus tickets a CSV, y con ellos he construido un informe en Power BI: volumen, estado, tiempos de resolución y cumplimiento de objetivos por prioridad.
+
+![Informe de Power BI](powerbi/capturas/resumen.png)
+
+👉 [Ver la carpeta del informe](powerbi/)
+
 ## Autoría
 
 Elisa López Abad · [LinkedIn](https://www.linkedin.com/in/elisa-lopez-abad/) · [GitHub](https://github.com/elilopz033/)
